@@ -25,7 +25,7 @@ jobs:
 
       - name: Extract Android project
         run: |
-          unzip -q M4RK1M_App_Builder_V0.4.1.zip -d project
+          unzip -q M4RK1M_App_Builder_V0.4.2.zip -d project
           find project -name settings.gradle
 
       - name: Build Debug APK
@@ -44,5 +44,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: M4RK1M-App-Builder-V0.4.1-APK
+          name: M4RK1M-App-Builder-V0.4.2-APK
           path: project/**/app/build/outputs/apk/debug/*.apk
