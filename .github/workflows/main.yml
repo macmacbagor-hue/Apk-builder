@@ -25,7 +25,7 @@ jobs:
 
       - name: Extract Android project
         run: |
-          unzip -q M4RK1M_App_Builder_V0.8.0.zip -d project
+          unzip -q M4RK1M_App_Builder_V0.8.1_UI_Polish.zip -d project
           find project -name settings.gradle
 
       - name: Build Debug APK
