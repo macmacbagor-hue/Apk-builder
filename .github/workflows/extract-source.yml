@@ -1,0 +1,47 @@
+
+name: Extract V0.9 Source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract V0.9.0 ZIP
+        shell: bash
+        run: |
+          ZIP="M4RK1M_App_Builder_V0.9.0_REAL_OUTPUT_FOUNDATION.zip"
+
+          if [ ! -f "$ZIP" ]; then
+            echo "ERROR: ZIP file not found!"
+            exit 1
+          fi
+
+          mkdir -p extracted-v0.9
+          unzip -q "$ZIP" -d extracted-v0.9
+
+          if ! find extracted-v0.9 -name settings.gradle -print -quit | grep -q .; then
+            echo "ERROR: settings.gradle not found!"
+            exit 1
+          fi
+
+      - name: Create source branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b v0.9-source
+          git add extracted-v0.9/
+          git commit -m "Extract V0.9.0 Android source"
+          git push origin v0.9-source
