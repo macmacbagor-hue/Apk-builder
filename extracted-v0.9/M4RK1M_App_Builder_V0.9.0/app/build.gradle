@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.markim.appbuilder'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.markim.appbuilder'
+        minSdk 23
+        targetSdk 35
+        versionCode 20
+        versionName '0.9.0'
+    }
+}
