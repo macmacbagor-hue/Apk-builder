@@ -23,26 +23,38 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract Android project
+      - name: Check and Extract Android project
+        shell: bash
         run: |
-          unzip -q M4RK1M_App_Builder_V0.9.0_REAL_OUTPUT_FOUNDATION.zip -d project
-          find project -name settings.gradle
+          ZIP="M4RK1M_App_Builder_V0.9.0_REAL_OUTPUT_FOUNDATION.zip"
+
+          if [ ! -f "$ZIP" ]; then
+            echo "ERROR: V0.9.0 ZIP not found!"
+            exit 1
+          fi
+
+          mkdir -p project
+          unzip -q "$ZIP" -d project
+
+          PROJECT_DIR="$(dirname "$(find project -type f -name settings.gradle -print -quit)")"
+
+          if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/app/build.gradle" ]; then
+            echo "ERROR: Android Gradle project is incomplete!"
+            find project -maxdepth 4 -type f
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Found project: $PROJECT_DIR"
 
       - name: Build Debug APK
         shell: bash
         run: |
-          PROJECT_DIR="$(dirname "$(find project -name settings.gradle -print -quit)")"
-
-          if [ ! -f "$PROJECT_DIR/settings.gradle" ]; then
-            echo "ERROR: settings.gradle not found!"
-            exit 1
-          fi
-
-          echo "Project folder: $PROJECT_DIR"
-          gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
+          gradle -p "$PROJECT_DIR" --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: M4RK1M-App-Builder-V0.9-APK
-          path: project/**/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
