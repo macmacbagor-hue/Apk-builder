@@ -26,7 +26,7 @@ jobs:
       - name: Check and Extract Android project
         shell: bash
         run: |
-          ZIP="M4RK1M_App_Builder_V1.2.0.zip"
+          ZIP="M4RK1M_App_Builder_V1.2.1.zip"
 
           if [ ! -f "$ZIP" ]; then
             echo "ERROR: V0.9.0 ZIP not found!"
